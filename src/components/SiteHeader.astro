@@ -11,8 +11,9 @@ interface Props {
 
 const { locale, currentPath } = Astro.props;
 const navItems = NAV_ITEMS[locale];
-const viHref = getAlternateLocaleUrl(currentPath, 'vi');
-const enHref = getAlternateLocaleUrl(currentPath, 'en');
+const switchBase = currentPath === '/404/' ? '/' : currentPath;
+const viHref = getAlternateLocaleUrl(switchBase, 'vi');
+const enHref = getAlternateLocaleUrl(switchBase, 'en');
 const homeHref = locale === 'en' ? '/en/' : '/';
 
 function isActive(href: string): boolean {
