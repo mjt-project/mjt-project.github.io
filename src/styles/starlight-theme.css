@@ -1,0 +1,81 @@
+/* Sync Starlight documentation theme with MJT Project Clean Technical Docs tokens */
+:root,
+:root[data-theme='dark'] {
+	--sl-font: var(--mjt-font-sans);
+	--sl-font-mono: var(--mjt-font-mono);
+	--sl-color-bg: var(--mjt-bg);
+	--sl-color-bg-nav: var(--mjt-bg-elevated);
+	--sl-color-bg-sidebar: var(--mjt-bg);
+	--sl-color-bg-inline-code: var(--mjt-bg-subtle);
+	--sl-color-hairline: var(--mjt-border);
+	--sl-color-hairline-light: var(--mjt-border);
+	--sl-color-hairline-shade: var(--mjt-border);
+	--sl-color-text: var(--mjt-text-secondary);
+	--sl-color-white: var(--mjt-text);
+	--sl-color-gray-1: #e2e8f0;
+	--sl-color-gray-2: #cbd5e1;
+	--sl-color-gray-3: #94a3b8;
+	--sl-color-gray-4: #64748b;
+	--sl-color-gray-5: #212936;
+	--sl-color-gray-6: #11161d;
+	--sl-color-black: #090c10;
+	--sl-color-accent-low: rgba(59, 130, 246, 0.16);
+	--sl-color-accent: #3b82f6;
+	--sl-color-accent-high: #93c5fd;
+	--sl-color-text-accent: #60a5fa;
+}
+
+:root[data-theme='light'] {
+	--sl-font: var(--mjt-font-sans);
+	--sl-font-mono: var(--mjt-font-mono);
+	--sl-color-bg: var(--mjt-bg);
+	--sl-color-bg-nav: var(--mjt-bg-elevated);
+	--sl-color-bg-sidebar: var(--mjt-bg-elevated);
+	--sl-color-bg-inline-code: var(--mjt-bg-subtle);
+	--sl-color-hairline: var(--mjt-border);
+	--sl-color-hairline-light: var(--mjt-border);
+	--sl-color-hairline-shade: var(--mjt-border);
+	--sl-color-text: var(--mjt-text-secondary);
+	--sl-color-white: var(--mjt-text);
+	--sl-color-gray-6: #f8fafc;
+	--sl-color-gray-5: #e2e8f0;
+	--sl-color-gray-4: #cbd5e1;
+	--sl-color-gray-3: #64748b;
+	--sl-color-gray-2: #334155;
+	--sl-color-gray-1: #0f172a;
+	--sl-color-black: #ffffff;
+	--sl-color-accent-low: rgba(37, 99, 235, 0.1);
+	--sl-color-accent: #2563eb;
+	--sl-color-accent-high: #1d4ed8;
+	--sl-color-text-accent: #1d4ed8;
+}
+
+:root {
+	--sl-nav-height: 4rem;
+	--sl-content-width: 52rem;
+}
+
+header.header {
+	border-bottom: 1px solid var(--mjt-border);
+	background-color: color-mix(in srgb, var(--mjt-bg-elevated) 92%, transparent);
+	backdrop-filter: blur(10px);
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4 {
+	letter-spacing: -0.02em;
+	color: var(--mjt-text);
+}
+
+.sl-markdown-content table {
+	width: 100%;
+	display: table;
+}
+
+.sl-markdown-content th {
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}

@@ -1,0 +1,80 @@
+---
+import Default from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import { NAV_ITEMS, detectLocaleFromPath, getAlternateLocaleUrl } from '../data/i18n';
+
+const pathname = Astro.url.pathname;
+const locale = detectLocaleFromPath(pathname);
+const navItems = NAV_ITEMS[locale];
+const viHref = getAlternateLocaleUrl(pathname, 'vi');
+const enHref = getAlternateLocaleUrl(pathname, 'en');
+---
+
+<div class="sl-mjt-mobile-nav">
+	<p class="sl-mjt-mobile-title">{locale === 'en' ? 'MJT Project Pages' : 'Các trang MJT Project'}</p>
+	<div class="sl-mjt-mobile-links">
+		{navItems.map((item) => (
+			<a href={item.href} class:list={['sl-mjt-mobile-link', { active: item.key === 'docs' }]}>
+				{item.label}
+			</a>
+		))}
+	</div>
+	<div class="sl-mjt-mobile-langs">
+		<a href={viHref} class:list={['sl-mjt-mobile-lang', { active: locale === 'vi' }]}>Tiếng Việt</a>
+		<a href={enHref} class:list={['sl-mjt-mobile-lang', { active: locale === 'en' }]}>English</a>
+	</div>
+</div>
+
+<Default />
+
+<style>
+	.sl-mjt-mobile-nav {
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--mjt-border);
+	}
+	.sl-mjt-mobile-title {
+		margin: 0 0 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--mjt-text-muted);
+	}
+	.sl-mjt-mobile-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-bottom: 0.75rem;
+	}
+	.sl-mjt-mobile-link {
+		padding: 0.35rem 0.65rem;
+		border-radius: 6px;
+		font-size: 0.85rem;
+		text-decoration: none;
+		border: 1px solid var(--mjt-border);
+		color: var(--mjt-text-secondary);
+	}
+	.sl-mjt-mobile-link.active {
+		border-color: var(--mjt-accent);
+		color: var(--mjt-accent);
+		font-weight: 600;
+	}
+	.sl-mjt-mobile-langs {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+	}
+	.sl-mjt-mobile-lang {
+		font-size: 0.8rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 5px;
+		border: 1px solid var(--mjt-border);
+		text-decoration: none;
+		color: var(--mjt-text-muted);
+	}
+	.sl-mjt-mobile-lang.active {
+		color: var(--mjt-text);
+		border-color: var(--mjt-border-strong);
+		font-weight: 600;
+	}
+</style>

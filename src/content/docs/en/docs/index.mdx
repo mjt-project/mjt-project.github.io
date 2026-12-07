@@ -1,0 +1,42 @@
+---
+title: MJT Box Overview
+description: Official technical documentation for MJT Box — rootless PRoot Linux sandbox, embedded SSH/SFTP/FTP server & Smart Multiplexer v4.
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+**MJT Box** (`mjt-project/mjt-box`) is an orchestration platform written in **Java** (compile target Java 11+, **Java 17+ recommended**), packaged as **one single shaded JAR** (`mjt-box_0.2.0.jar`) supporting two execution modes:
+
+- **Standalone CLI Mode**: runs directly on Linux, Termux, WSL, Docker/Panels, Windows, or macOS.
+- **Minecraft Server Plugin Mode**: drops into **Bukkit / CraftBukkit / Spigot / Paper / Purpur / Folia** without library conflicts or `server-port` collisions.
+
+> Today, `mjt-box` is the sole public open-source repository under **MJT Project** (maintained solo by Phuong Nguyen / `@simonphuongnguyen`).
+
+## System Requirements
+
+| Component | Requirement | Notes |
+|---|---|---|
+| **Java Runtime** | **Java 17+** (minimum Java 11) | On Linux/Termux/Alpine, `./start.sh` automatically installs or downloads Temurin JRE 21 into `.mjt-box/jre/` |
+| **Build from Source** | **Maven 3.8+** & JDK 11+ | Run `mvn clean test package` to compile and execute `ServiceIntegrationTest` |
+| **PRoot Linux Sandbox** | Linux (Native, Docker/Panel, Termux, WSL) | On Windows/macOS, MJT Box runs Virtual Network + SSH/SFTP/FTP over the host shell (`host`) |
+
+## Documentation Sections
+
+<CardGrid>
+	<Card title="Quickstart" icon="rocket">
+		Build from source with Maven, launch Standalone via `start.sh`, or install as a PaperMC plugin.
+		[Read Quickstart](/en/docs/quickstart/)
+	</Card>
+	<Card title="SSH, SFTP & FTP" icon="laptop">
+		Connect via multi-tier PTY SSH and configure FileZilla SFTP for single-port hosts.
+		[Read Connection Guide](/en/docs/ssh-sftp-ftp/)
+	</Card>
+	<Card title="Configuration & Layout" icon="setting">
+		Full reference for `config/service.conf`, `mjt.conf`, `config/network.json`, and `.mjt-box/`.
+		[Read Reference](/en/docs/configuration/)
+	</Card>
+	<Card title="Architecture & SmartPlex" icon="puzzle">
+		Explore `com.mjt.box.*` packages, 3-tier Smart Multiplexer v4, MiniAiEngine, and NetherNetHelper.
+		[Read Architecture](/en/docs/architecture/)
+	</Card>
+</CardGrid>

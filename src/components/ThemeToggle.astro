@@ -1,0 +1,81 @@
+---
+interface Props {
+	locale?: 'vi' | 'en';
+}
+const { locale = 'vi' } = Astro.props;
+const label = locale === 'en' ? 'Toggle light or dark theme' : 'Chuyển chế độ Sáng / Tối';
+---
+
+<button
+	type="button"
+	class="theme-toggle"
+	data-mjt-theme-toggle
+	aria-label={label}
+	title={label}
+>
+	<svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<circle cx="12" cy="12" r="4"></circle>
+		<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+	</svg>
+	<svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+	</svg>
+</button>
+
+<style>
+	.theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.15rem;
+		height: 2.15rem;
+		border-radius: 7px;
+		border: 1px solid var(--mjt-border);
+		background: var(--mjt-bg-elevated);
+		color: var(--mjt-text-secondary);
+		cursor: pointer;
+		transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+	}
+	.theme-toggle:hover {
+		border-color: var(--mjt-border-strong);
+		color: var(--mjt-text);
+		background: var(--mjt-bg-subtle);
+	}
+	.icon-sun {
+		display: none;
+	}
+	.icon-moon {
+		display: block;
+	}
+	:global(:root[data-theme='light']) .icon-sun {
+		display: block;
+	}
+	:global(:root[data-theme='light']) .icon-moon {
+		display: none;
+	}
+</style>
+
+<script>
+	const win = window as Window & {
+		__mjtThemeBound?: boolean;
+		StarlightThemeProvider?: { updatePickers?: (theme?: string) => void };
+	};
+	if (!win.__mjtThemeBound) {
+		win.__mjtThemeBound = true;
+		document.addEventListener('click', (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const btn = target.closest('[data-mjt-theme-toggle]');
+			if (!btn) return;
+			const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+			const next = current === 'light' ? 'dark' : 'light';
+			document.documentElement.dataset.theme = next;
+			try {
+				localStorage.setItem('starlight-theme', next);
+			} catch {}
+			if (win.StarlightThemeProvider?.updatePickers) {
+				win.StarlightThemeProvider.updatePickers(next);
+			}
+		});
+	}
+</script>

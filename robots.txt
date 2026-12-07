@@ -1,16 +1,4 @@
-# ==========================================
-# MJT Project
-# robots.txt
-# ==========================================
-
 User-agent: *
-
 Allow: /
 
-Disallow:
-
-Sitemap: https://mjt-project.github.io/sitemap.xml
-
-# ==========================================
-# End
-# ==========================================
+Sitemap: https://mjt-project.github.io/sitemap-index.xml

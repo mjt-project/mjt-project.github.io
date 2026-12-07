@@ -1,0 +1,311 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { NAV_ITEMS, getAlternateLocaleUrl, type Locale } from '../data/i18n';
+import { ORG, REPO } from '../data/mjtBox';
+
+interface Props {
+	locale: Locale;
+	currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const navItems = NAV_ITEMS[locale];
+const viHref = getAlternateLocaleUrl(currentPath, 'vi');
+const enHref = getAlternateLocaleUrl(currentPath, 'en');
+const homeHref = locale === 'en' ? '/en/' : '/';
+
+function isActive(href: string): boolean {
+	if (href === '/' || href === '/en/') {
+		return currentPath === href || currentPath === href.slice(0, -1);
+	}
+	return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header">
+	<div class="container header-inner">
+		<a class="brand-link" href={homeHref}>
+			<BrandLogo size={26} />
+			<span class="brand-name">{ORG.name}</span>
+			<span class="brand-tag mono">{REPO.latestTag}</span>
+		</a>
+
+		<nav class="main-nav" aria-label={locale === 'en' ? 'Primary navigation' : 'Điều hướng chính'}>
+			{navItems.map((item) => (
+				<a
+					class:list={['nav-link', { active: isActive(item.href) }]}
+					href={item.href}
+					aria-current={isActive(item.href) ? 'page' : undefined}
+				>
+					{item.label}
+				</a>
+			))}
+		</nav>
+
+		<div class="header-actions">
+			<div class="lang-switch" role="group" aria-label={locale === 'en' ? 'Language' : 'Ngôn ngữ'}>
+				<a href={viHref} class:list={['lang-pill', { active: locale === 'vi' }]} hreflang="vi">VI</a>
+				<a href={enHref} class:list={['lang-pill', { active: locale === 'en' }]} hreflang="en">EN</a>
+			</div>
+
+			<ThemeToggle locale={locale} />
+
+			<a
+				class="github-pill"
+				href={REPO.url}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="mjt-project/mjt-box on GitHub"
+				title="mjt-project/mjt-box"
+			>
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+				</svg>
+				<span class="github-text">GitHub</span>
+			</a>
+
+			<button
+				type="button"
+				class="mobile-menu-btn"
+				data-mobile-menu-btn
+				aria-expanded="false"
+				aria-controls="mobile-nav-drawer"
+				aria-label={locale === 'en' ? 'Open menu' : 'Mở menu'}
+			>
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+					<path d="M4 7h16M4 12h16M4 17h16"></path>
+				</svg>
+			</button>
+		</div>
+	</div>
+
+	<div class="mobile-drawer" id="mobile-nav-drawer" hidden>
+		<div class="container mobile-drawer-inner">
+			{navItems.map((item) => (
+				<a
+					class:list={['mobile-nav-link', { active: isActive(item.href) }]}
+					href={item.href}
+				>
+					{item.label}
+				</a>
+			))}
+			<div class="mobile-drawer-meta">
+				<div class="lang-switch">
+					<a href={viHref} class:list={['lang-pill', { active: locale === 'vi' }]}>Tiếng Việt</a>
+					<a href={enHref} class:list={['lang-pill', { active: locale === 'en' }]}>English</a>
+				</div>
+				<a class="btn btn-secondary btn-sm" href={REPO.url} target="_blank" rel="noopener noreferrer">
+					GitHub: mjt-box
+				</a>
+			</div>
+		</div>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		height: var(--mjt-header-h);
+		border-bottom: 1px solid var(--mjt-border);
+		background: color-mix(in srgb, var(--mjt-bg-elevated) 88%, transparent);
+		backdrop-filter: blur(12px);
+	}
+	.header-inner {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.brand-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		text-decoration: none;
+		font-weight: 700;
+		font-size: 0.98rem;
+		letter-spacing: -0.02em;
+		color: var(--mjt-text);
+		white-space: nowrap;
+	}
+	.brand-tag {
+		font-size: 0.7rem;
+		font-weight: 600;
+		padding: 0.12rem 0.45rem;
+		border-radius: 999px;
+		background: var(--mjt-accent-soft);
+		color: var(--mjt-accent);
+		border: 1px solid color-mix(in srgb, var(--mjt-accent) 30%, transparent);
+	}
+	.main-nav {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.nav-link {
+		padding: 0.4rem 0.75rem;
+		border-radius: 6px;
+		font-size: 0.88rem;
+		font-weight: 500;
+		color: var(--mjt-text-muted);
+		text-decoration: none;
+		transition: color 0.15s ease, background-color 0.15s ease;
+	}
+	.nav-link:hover {
+		color: var(--mjt-text);
+		background: var(--mjt-bg-subtle);
+	}
+	.nav-link.active {
+		color: var(--mjt-text);
+		background: var(--mjt-bg-subtle);
+		font-weight: 600;
+	}
+	.header-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+	.lang-switch {
+		display: inline-flex;
+		padding: 2px;
+		border-radius: 7px;
+		border: 1px solid var(--mjt-border);
+		background: var(--mjt-bg-subtle);
+	}
+	.lang-pill {
+		padding: 0.2rem 0.5rem;
+		border-radius: 5px;
+		font-family: var(--mjt-font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		text-decoration: none;
+		color: var(--mjt-text-muted);
+		transition: all 0.15s ease;
+	}
+	.lang-pill.active {
+		background: var(--mjt-bg-elevated);
+		color: var(--mjt-text);
+		box-shadow: var(--mjt-shadow-sm);
+	}
+	.github-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 2.15rem;
+		padding: 0 0.75rem;
+		border-radius: 7px;
+		border: 1px solid var(--mjt-border);
+		background: var(--mjt-bg-elevated);
+		color: var(--mjt-text-secondary);
+		font-size: 0.82rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+	}
+	.github-pill:hover {
+		border-color: var(--mjt-border-strong);
+		color: var(--mjt-text);
+		background: var(--mjt-bg-subtle);
+	}
+	.mobile-menu-btn {
+		display: none;
+		align-items: center;
+		justify-content: center;
+		width: 2.15rem;
+		height: 2.15rem;
+		border-radius: 7px;
+		border: 1px solid var(--mjt-border);
+		background: var(--mjt-bg-elevated);
+		color: var(--mjt-text);
+		cursor: pointer;
+	}
+	.mobile-drawer {
+		position: absolute;
+		top: var(--mjt-header-h);
+		left: 0;
+		right: 0;
+		border-bottom: 1px solid var(--mjt-border);
+		background: var(--mjt-bg-elevated);
+		box-shadow: var(--mjt-shadow-md);
+		z-index: 39;
+	}
+	.mobile-drawer-inner {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		padding-block: 1rem 1.25rem;
+	}
+	.mobile-nav-link {
+		padding: 0.65rem 0.75rem;
+		border-radius: 7px;
+		text-decoration: none;
+		font-weight: 500;
+		color: var(--mjt-text-secondary);
+	}
+	.mobile-nav-link.active {
+		background: var(--mjt-accent-soft);
+		color: var(--mjt-accent);
+		font-weight: 600;
+	}
+	.mobile-drawer-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--mjt-border);
+	}
+
+	@media (max-width: 820px) {
+		.main-nav,
+		.github-text {
+			display: none;
+		}
+		.github-pill {
+			padding: 0;
+			width: 2.15rem;
+			justify-content: center;
+		}
+	}
+	@media (max-width: 680px) {
+		.lang-switch {
+			display: none;
+		}
+		.mobile-drawer .lang-switch {
+			display: inline-flex;
+		}
+		.mobile-menu-btn {
+			display: inline-flex;
+		}
+		.github-pill {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	const btn = document.querySelector('[data-mobile-menu-btn]');
+	const drawer = document.getElementById('mobile-nav-drawer');
+	if (btn && drawer) {
+		btn.addEventListener('click', () => {
+			const open = drawer.hasAttribute('hidden');
+			if (open) {
+				drawer.removeAttribute('hidden');
+				btn.setAttribute('aria-expanded', 'true');
+			} else {
+				drawer.setAttribute('hidden', '');
+				btn.setAttribute('aria-expanded', 'false');
+			}
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && !drawer.hasAttribute('hidden')) {
+				drawer.setAttribute('hidden', '');
+				btn.setAttribute('aria-expanded', 'false');
+			}
+		});
+	}
+</script>

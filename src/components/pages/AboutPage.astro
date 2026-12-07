@@ -1,0 +1,239 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { type Locale } from '../../data/i18n';
+import { ORG, REPO } from '../../data/mjtBox';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const currentPath = isEn ? '/en/about/' : '/about/';
+const prefix = isEn ? '/en' : '';
+---
+
+<SiteLayout
+	title={isEn ? 'About MJT Project — Independent Open-Source Effort' : 'Về MJT Project — Dự án mã nguồn mở độc lập'}
+	description={isEn
+		? 'Learn about MJT Project, maintained solo by Phuong Nguyen (@simonphuongnguyen) in Vietnam, and why MJT Box is currently the sole public repository.'
+		: 'Thông tin chính thức về MJT Project do Phương Nguyễn (@simonphuongnguyen) trực tiếp phát triển tại Việt Nam và dự án public duy nhất MJT Box.'}
+	locale={locale}
+	currentPath={currentPath}
+>
+	<section class="hero-surface">
+		<div class="container hero-inner">
+			<div class="hero-badges">
+				<span class="badge badge-accent">GitHub Organization: @{ORG.handle}</span>
+				<span class="badge mono">{ORG.location} · Est. {ORG.founded}</span>
+			</div>
+
+			<h1 class="page-title">
+				{isEn ? 'Honest Engineering, Built Solo.' : 'Tổ chức nhỏ, tập trung vào phần mềm thực tế.'}
+			</h1>
+			<p class="page-lead">
+				{isEn
+					? 'MJT Project is currently a one-person open-source engineering initiative maintained by Phuong Nguyen (@simonphuongnguyen). Right now, mjt-box is the sole public repository available to showcase.'
+					: 'MJT Project hiện chỉ có một thành viên duy nhất là Phương Nguyễn (@simonphuongnguyen) trực tiếp lên ý tưởng, viết mã và duy trì. Ở thời điểm hiện tại, mjt-box là dự án duy nhất đang được mở public để chia sẻ tới cộng đồng.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container grid-2">
+			<article class="card">
+				<p class="section-kicker">{isEn ? 'Maintainer' : 'Người phát triển'}</p>
+				<div class="maintainer-row">
+					<img
+						src={ORG.avatarUrl}
+						alt="MJT Project Avatar"
+						width="56"
+						height="56"
+						class="org-avatar"
+						loading="lazy"
+					/>
+					<div>
+						<h2 style="margin:0;font-size:1.2rem">{ORG.maintainer.name}</h2>
+						<a href={ORG.maintainer.url} target="_blank" rel="noopener noreferrer" class="mono link-accent">
+							@{ORG.maintainer.handle}
+						</a>
+					</div>
+				</div>
+				<p class="body-copy">
+					{isEn
+						? 'Focused on pragmatic Java infrastructure tools that work inside restricted hosting environments — non-root Linux containers, Pterodactyl / NAT panels with a single exposed port, Termux, and Minecraft PaperMC runtimes.'
+						: 'Tập trung xây dựng các công cụ hạ tầng bằng Java gọn nhẹ, chạy ổn định trên các môi trường hạn chế quyền như container không có root, panel Pterodactyl / NAT chỉ mở 1 cổng, Termux và máy chủ PaperMC.'}
+				</p>
+			</article>
+
+			<article class="card">
+				<p class="section-kicker">{isEn ? 'Design Principles' : 'Nguyên tắc kỹ thuật'}</p>
+				<ul class="principle-list">
+					<li>
+						<strong>{isEn ? 'Single Artifact Simplicity' : 'Đóng gói một tệp duy nhất'}:</strong>{' '}
+						{isEn
+							? 'Ship one shaded JAR (mjt-box_0.2.0.jar) with relocated dependencies instead of fragile multi-step installers.'
+							: 'Đóng gói thành một tệp shaded JAR duy nhất, đổi namespace thư viện nhúng để chạy thẳng cả Standalone lẫn PaperMC Plugin.'}
+					</li>
+					<li>
+						<strong>{isEn ? 'Rootless & Restricted-Host First' : 'Ưu tiên môi trường không root'}:</strong>{' '}
+						{isEn
+							? 'Provision PRoot Linux distributions without root privileges, fallback extractors when host xz is missing, and single-port multiplexing.'
+							: 'Cấp phát PRoot Linux không cần quyền root, có fallback giải nén khi thiếu xz và dồn kênh TCP/UDP trên một cổng.'}
+					</li>
+					<li>
+						<strong>{isEn ? 'No Fake Roadmap Noise' : 'Minh bạch trạng thái dự án'}:</strong>{' '}
+						{isEn
+							? 'Only real, published public repositories are listed here. Future modules stay private until ready for release.'
+							: 'Website chỉ giới thiệu đúng các kho mã nguồn đang public thực tế — không hiển thị các thẻ dự án giữ chỗ chưa phát hành.'}
+					</li>
+				</ul>
+			</article>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="container">
+			<div class="section-header">
+				<div>
+					<p class="section-kicker">{isEn ? 'Repository Inventory' : 'Danh mục kho mã nguồn công khai'}</p>
+					<h2 class="section-title">{isEn ? 'Public Repositories on GitHub' : 'Các kho Public thuộc @mjt-project'}</h2>
+				</div>
+				<a class="btn btn-secondary btn-sm" href={ORG.url} target="_blank" rel="noopener noreferrer">
+					github.com/mjt-project →
+				</a>
+			</div>
+
+			<div class="table-wrap">
+				<table class="tech-table">
+					<thead>
+						<tr>
+							<th>{isEn ? 'Repository' : 'Kho lưu trữ'}</th>
+							<th>{isEn ? 'Visibility' : 'Trạng thái'}</th>
+							<th>{isEn ? 'Stack' : 'Công nghệ'}</th>
+							<th>{isEn ? 'Purpose' : 'Mục đích'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>
+								<a href={REPO.url} target="_blank" rel="noopener noreferrer" class="mono link-accent">
+									mjt-project/mjt-box
+								</a>
+							</td>
+							<td><span class="badge badge-teal">Public · {REPO.latestTag}</span></td>
+							<td class="mono">Java 11+ · Maven</td>
+							<td>
+								{isEn
+									? 'Flagship project: Rootless PRoot Linux sandbox, embedded SSH/SFTP/FTP server & Smart Multiplexer v4.'
+									: 'Dự án chính duy nhất: Sandbox PRoot Linux, máy chủ SSH/SFTP/FTP nhúng sẵn & Smart Multiplexer v4.'}
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<a href="https://github.com/mjt-project/mjt-project.github.io" target="_blank" rel="noopener noreferrer" class="mono link-accent">
+									mjt-project/mjt-project.github.io
+								</a>
+							</td>
+							<td><span class="badge">Public · Docs</span></td>
+							<td class="mono">Astro · Starlight</td>
+							<td>
+								{isEn
+									? 'Official project portal & bilingual documentation site.'
+									: 'Trang chủ giới thiệu tổ chức và tài liệu kỹ thuật song ngữ.'}
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="cta-bar card">
+				<div>
+					<h3 style="margin:0 0 0.25rem;font-size:1.1rem">
+						{isEn ? 'Want to try MJT Box or report an issue?' : 'Muốn dùng thử MJT Box hoặc góp ý báo lỗi?'}
+					</h3>
+					<p style="margin:0;color:var(--mjt-text-secondary);font-size:0.92rem">
+						{isEn
+							? 'Download v0.2.0, read the setup guide, or open an issue directly on GitHub.'
+							: 'Tải bản phát hành v0.2.0, xem hướng dẫn chi tiết hoặc mở Issue trực tiếp trên GitHub.'}
+					</p>
+				</div>
+				<div class="cta-bar-actions">
+					<a class="btn btn-primary btn-sm" href={`${prefix}/mjt-box/`}>MJT Box</a>
+					<a class="btn btn-secondary btn-sm" href={`${prefix}/docs/`}>
+						{isEn ? 'Documentation' : 'Tài liệu'}
+					</a>
+					<a class="btn btn-ghost btn-sm" href={REPO.issuesUrl} target="_blank" rel="noopener noreferrer">
+						GitHub Issues
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</SiteLayout>
+
+<style>
+	.hero-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 1rem;
+	}
+	.page-title {
+		margin: 0;
+		font-size: clamp(2rem, 3.6vw, 2.8rem);
+		font-weight: 800;
+		letter-spacing: -0.03em;
+	}
+	.page-lead {
+		margin: 0.9rem 0 0;
+		max-width: 64ch;
+		font-size: 1.03rem;
+		color: var(--mjt-text-secondary);
+	}
+	.maintainer-row {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+	.org-avatar {
+		border-radius: 12px;
+		border: 1px solid var(--mjt-border-strong);
+		background: var(--mjt-bg-subtle);
+	}
+	.body-copy {
+		margin: 0;
+		color: var(--mjt-text-secondary);
+		font-size: 0.94rem;
+	}
+	.principle-list {
+		margin: 0;
+		padding-left: 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		color: var(--mjt-text-secondary);
+		font-size: 0.93rem;
+	}
+	.link-accent {
+		color: var(--mjt-accent);
+		text-decoration: none;
+	}
+	.link-accent:hover {
+		text-decoration: underline;
+	}
+	.cta-bar {
+		margin-top: 1.75rem;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+	}
+	.cta-bar-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+</style>

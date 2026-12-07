@@ -1,0 +1,574 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { type Locale } from '../../data/i18n';
+import { DISTROS, ORG, PAPER_COMMANDS, RELEASES, REPO, UPSTREAM_CREDITS } from '../../data/mjtBox';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const currentPath = isEn ? '/en/mjt-box/' : '/mjt-box/';
+const prefix = isEn ? '/en' : '';
+const latest = RELEASES[0];
+
+const standaloneCmd = `mvn clean test package
+chmod +x start.sh
+./start.sh nogui`;
+
+const sshCmd = `ssh mjt@<ip-or-domain> -p <smartplex-port>`;
+---
+
+<SiteLayout
+	title={isEn ? 'MJT Box — Technical Overview & Releases | MJT Project' : 'MJT Box — Chi tiết kỹ thuật & Phát hành | MJT Project'}
+	description={isEn
+		? 'Detailed technical showcase for MJT Box v0.2.0: rootless PRoot Linux sandbox, embedded SSH/SFTP/FTP server, Smart Multiplexer v4, and PaperMC plugin support.'
+		: 'Trang giới thiệu chi tiết MJT Box v0.2.0: sandbox PRoot Linux không cần root, máy chủ SSH/SFTP/FTP tích hợp, Smart Multiplexer v4 và chế độ PaperMC Plugin.'}
+	locale={locale}
+	currentPath={currentPath}
+>
+	<!-- Header Banner -->
+	<section class="hero-surface">
+		<div class="container hero-inner">
+			<div class="breadcrumb mono">
+				<a href={isEn ? '/en/' : '/'}>{ORG.name}</a>
+				<span>/</span>
+				<span>mjt-box</span>
+			</div>
+
+			<div class="project-hero-grid">
+				<div>
+					<div class="hero-badges">
+						<span class="badge badge-teal">
+							<span class="pulse-dot" aria-hidden="true"></span>
+							{isEn ? 'Active Public Release' : 'Đang phát hành công khai'}
+						</span>
+						<span class="badge badge-accent mono">{REPO.latestTag}</span>
+						<span class="badge mono">{ORG.license}</span>
+					</div>
+
+					<h1 class="page-title">{REPO.displayName}</h1>
+					<p class="page-lead">
+						{isEn
+							? 'Rootless PRoot Linux sandbox, built-in SSH/SFTP/FTP server & multi-protocol TCP/UDP multiplexer packaged in a single Java JAR (Standalone + PaperMC).'
+							: 'Sandbox PRoot Linux không cần quyền root, máy chủ SSH/SFTP/FTP nhúng sẵn & bộ dồn kênh đa giao thức TCP/UDP trong một tệp Java JAR duy nhất (Standalone + PaperMC).'}
+					</p>
+
+					<div class="hero-cta">
+						<a class="btn btn-primary" href={latest.jarUrl} target="_blank" rel="noopener noreferrer">
+							↓ {isEn ? `Download ${latest.jarName}` : `Tải ${latest.jarName}`} ({latest.sizeLabel})
+						</a>
+						<a class="btn btn-secondary" href={REPO.url} target="_blank" rel="noopener noreferrer">
+							GitHub Repository
+						</a>
+						<a class="btn btn-ghost" href={`${prefix}/docs/quickstart/`}>
+							{isEn ? 'Read Docs →' : 'Hướng dẫn cài đặt →'}
+						</a>
+					</div>
+				</div>
+
+				<div class="card spec-card">
+					<h2 class="spec-card-title">{isEn ? 'Release Artifact Verification' : 'Thông tin bản phát hành'}</h2>
+					<dl class="spec-dl">
+						<div>
+							<dt>{isEn ? 'Repository' : 'Kho mã nguồn'}</dt>
+							<dd class="mono">{REPO.fullName}</dd>
+						</div>
+						<div>
+							<dt>{isEn ? 'Version / Date' : 'Phiên bản / Ngày'}</dt>
+							<dd class="mono">{latest.tag} ({latest.date})</dd>
+						</div>
+						<div>
+							<dt>{isEn ? 'JAR Size' : 'Dung lượng JAR'}</dt>
+							<dd class="mono">{latest.sizeLabel} ({latest.sizeBytes.toLocaleString('en-US')} bytes)</dd>
+						</div>
+						<div>
+							<dt>{isEn ? 'Java Target' : 'Phiên bản Java'}</dt>
+							<dd class="mono">Java 17+ (Compile target 11)</dd>
+						</div>
+					</dl>
+					<div class="sha-box">
+						<span class="mono sha-k">SHA-256</span>
+						<code class="mono sha-v">{latest.sha256}</code>
+						<button type="button" class="copy-btn" data-copy-text={latest.sha256}>
+							<span data-copy-label>{isEn ? 'Copy' : 'Chép'}</span>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Interactive Dual-Mode Comparison -->
+	<section class="section">
+		<div class="container">
+			<div class="section-header">
+				<div>
+					<p class="section-kicker">{isEn ? '01 / Execution Modes' : '01 / Hai chế độ vận hành'}</p>
+					<h2 class="section-title">
+						{isEn ? 'Standalone CLI or Minecraft Server Plugin' : 'Chạy Độc lập (Standalone) hoặc Plugin Minecraft'}
+					</h2>
+					<p class="section-subtitle">
+						{isEn
+							? 'Switch between the two execution paths supported by the exact same compiled mjt-box_0.2.0.jar artifact.'
+							: 'Chuyển đổi giữa hai chế độ vận hành trên cùng một tệp mjt-box_0.2.0.jar duy nhất.'}
+					</p>
+				</div>
+			</div>
+
+			<div class="card" data-tab-group>
+				<div class="tab-list" role="tablist">
+					<button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="standalone">
+						Standalone CLI (start.sh)
+					</button>
+					<button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="paper">
+						Minecraft Paper / Folia Plugin (/mjt)
+					</button>
+				</div>
+
+				<div data-tab-panel="standalone" class="mode-panel">
+					<div class="grid-2">
+						<div>
+							<h3 class="mode-heading">{isEn ? 'Standalone Entrypoint (ServerMain)' : 'Khởi chạy độc lập (ServerMain)'}</h3>
+							<ul class="clean-list">
+								<li>
+									{isEn
+										? 'start.sh locates mjt-box_*.jar and checks .mjt-box/jre/ or system Java.'
+										: 'start.sh tự tìm mjt-box_*.jar và kiểm tra Java trong .mjt-box/jre/ hoặc hệ thống.'}
+								</li>
+								<li>
+									{isEn
+										? 'Auto-installs OpenJDK 21 on Termux/Alpine or downloads Adoptium Temurin JRE 21 via curl/wget.'
+										: 'Tự cài OpenJDK 21 trên Termux/Alpine hoặc tải Portable Temurin JRE 21 qua curl/wget.'}
+								</li>
+								<li>
+									{isEn
+										? 'Generates mjt.conf, startup-commands.sh, config/service.conf, and config/network.json.'
+										: 'Tự khởi tạo mjt.conf, startup-commands.sh, config/service.conf và config/network.json.'}
+								</li>
+							</ul>
+						</div>
+						<div class="terminal-frame">
+							<div class="terminal-bar">
+								<span>standalone-launch.sh</span>
+								<button type="button" class="copy-btn" data-copy-text={standaloneCmd}>
+									<span data-copy-label>{isEn ? 'Copy' : 'Sao chép'}</span>
+								</button>
+							</div>
+							<pre class="terminal-body"><code>{standaloneCmd}</code></pre>
+						</div>
+					</div>
+				</div>
+
+				<div data-tab-panel="paper" hidden class="mode-panel">
+					<p class="mode-desc">
+						{isEn
+							? 'Drop mjt-box_0.2.0.jar into plugins/ on Bukkit, CraftBukkit, Spigot, Paper, Purpur, or Folia. Data directory lives in plugins/MJTCore/ (or plugins/data/patchbukkit/paper-runtime/plugins/MJTCore/ on PatchBukkit). Smart Multiplexer automatically avoids colliding with server-port.'
+							: 'Chép mjt-box_0.2.0.jar vào thư mục plugins/ trên Bukkit, CraftBukkit, Spigot, Paper, Purpur hoặc Folia. Thư mục dữ liệu đặt tại plugins/MJTCore/ (hỗ trợ PatchBukkit) và tự động tránh trùng cổng server-port.'}
+					</p>
+					<div class="table-wrap">
+						<table class="tech-table">
+							<thead>
+								<tr>
+									<th>{isEn ? 'Command (mjt.admin)' : 'Lệnh (quyền mjt.admin)'}</th>
+									<th>{isEn ? 'Description' : 'Mô tả'}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{PAPER_COMMANDS.map((item) => (
+									<tr>
+										<td><span class="inline-code">{item.cmd}</span></td>
+										<td>{isEn ? item.descEn : item.descVi}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Interactive Smart Multiplexer v4 Inspector -->
+	<section class="section">
+		<div class="container">
+			<div class="section-header">
+				<div>
+					<p class="section-kicker">{isEn ? '02 / Network Engine' : '02 / Smart Multiplexer v4'}</p>
+					<h2 class="section-title">
+						{isEn ? '3-Tier Protocol Sniffing on a Single Port' : 'Định tuyến 3 tầng TCP + UDP trên cùng 1 cổng'}
+					</h2>
+					<p class="section-subtitle">
+						{isEn
+							? 'Built for NAT and container panels (like Pterodactyl or OuiPanel) that expose only one port. Inspect each tier below.'
+							: 'Tối ưu cho môi trường NAT hoặc panel container (Pterodactyl, OuiPanel) chỉ cấp 1 cổng duy nhất. Chọn từng tầng để xem chi tiết.'}
+					</p>
+				</div>
+			</div>
+
+			<div class="card" data-tab-group>
+				<div class="mux-flow">
+					<div class="mux-entry mono">
+						<span>{isEn ? 'Public Port (TCP + UDP)' : 'Cổng công khai (TCP + UDP)'}</span>
+						<small>ProtocolSniffer</small>
+					</div>
+					<span class="mux-arrow" aria-hidden="true">→</span>
+					<div class="tab-list mux-tabs" role="tablist">
+						<button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="tier1">
+							Tier 1 · SSH / SFTP / FTP
+						</button>
+						<button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tier2">
+							Tier 2 · HTTP / TLS Web
+						</button>
+						<button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tier3">
+							Tier 3 · Minecraft & AI Q-Score
+						</button>
+					</div>
+				</div>
+
+				<div data-tab-panel="tier1" class="tier-panel">
+					<h3>{isEn ? 'Tier 1: Separated SSH/SFTP & FTP Detection' : 'Tầng 1: Tách riêng nhận diện SSH/SFTP và FTP'}</h3>
+					<p>
+						{isEn
+							? 'Smart Multiplexer v4 separates SSH/SFTP banner inspection (with slow-packet rescue) from FTP control sessions so concurrent FileZilla SFTP and terminal SSH sessions coexist smoothly on one port.'
+							: 'Smart Multiplexer v4 tách biệt nhận diện SSH/SFTP với FTP trên Tầng 1, bổ sung giải cứu gói SSH tới chậm giúp kết nối SSH terminal và FileZilla SFTP đồng thời ổn định trên 1 cổng.'}
+					</p>
+					<div class="terminal-frame" style="margin-top:1rem">
+						<div class="terminal-bar">
+							<span>{isEn ? 'Connect Terminal & FileZilla SFTP' : 'Kết nối SSH Terminal & FileZilla SFTP'}</span>
+							<button type="button" class="copy-btn" data-copy-text={sshCmd}>
+								<span data-copy-label>{isEn ? 'Copy' : 'Sao chép'}</span>
+							</button>
+						</div>
+						<pre class="terminal-body"><code>{`${sshCmd}\n# FileZilla: Protocol = SFTP, Port = <smartplex-port>, credentials in config/service.conf`}</code></pre>
+					</div>
+				</div>
+
+				<div data-tab-panel="tier2" hidden class="tier-panel">
+					<h3>{isEn ? 'Tier 2: Web Port Path & Group Routing' : 'Tầng 2: Định tuyến Web HTTP / TLS (tcp.web_port)'}</h3>
+					<p>
+						{isEn
+							? 'HTTP and TLS connections are classified by ProtocolSniffer and forwarded according to tcp.web_port rules, path mappings, and web_main groups configured in config/network.json.'
+							: 'Lưu lượng HTTP và TLS được ProtocolSniffer nhận diện và chuyển tiếp về tcp.web_port theo path, group hoặc web_main trong config/network.json.'}
+					</p>
+				</div>
+
+				<div data-tab-panel="tier3" hidden class="tier-panel">
+					<h3>{isEn ? 'Tier 3: Round-Robin, MiniAiEngine & Bedrock NetherNet' : 'Tầng 3: Minecraft Java & Bedrock UDP + Mini AI Q-Score'}</h3>
+					<p>
+						{isEn
+							? 'Routes Minecraft Java (minecraft_pc) and Bedrock (minecraft_pe) traffic using Round-Robin combined with MiniAiEngine Q-Score scoring, plus RakNet & NetherNetHelper SDP ICE rewriting for dynamic UDP relay.'
+							: 'Phân loại lưu lượng Minecraft Java (minecraft_pc), Bedrock (minecraft_pe) và Other qua Round-Robin kết hợp MiniAiEngine Q-Score, hỗ trợ RakNet và viết lại SDP ICE (NetherNetHelper) cho Bedrock UDP.'}
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Distros & Host Matrix -->
+	<section class="section">
+		<div class="container grid-2">
+			<div class="card">
+				<p class="section-kicker">{isEn ? '03 / Linux Guest Distros' : '03 / Bản phân phối Linux'}</p>
+				<h2 class="section-title" style="font-size:1.35rem">
+					{isEn ? 'Supported PRoot RootFS Images' : 'RootFS PRoot được hỗ trợ sẵn'}
+				</h2>
+				<p class="section-subtitle" style="margin-bottom:1rem">
+					{isEn
+						? 'Linux hosts (Native, Docker/Panel, Termux, WSL) run full PRoot containers; Windows and macOS run the virtual network + SSH/SFTP/FTP over the host shell.'
+						: 'Trên Linux (Native, Docker/Panel, Termux, WSL) chạy container PRoot đầy đủ; trên Windows/macOS chạy Mạng ảo + SSH/SFTP/FTP qua shell máy chủ.'}
+				</p>
+				<div class="table-wrap">
+					<table class="tech-table">
+						<thead>
+							<tr>
+								<th>Distro ID</th>
+								<th>{isEn ? 'Alias' : 'Bí danh'}</th>
+								<th>{isEn ? 'Notes' : 'Đặc điểm'}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{DISTROS.map((d) => (
+								<tr>
+									<td><span class="inline-code">{d.id}</span></td>
+									<td class="mono">{d.alias}</td>
+									<td>{isEn ? d.noteEn : d.noteVi}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="card">
+				<p class="section-kicker">{isEn ? '04 / Release History' : '04 / Lịch sử phát hành'}</p>
+				<h2 class="section-title" style="font-size:1.35rem">
+					{isEn ? 'Published GitHub Releases' : 'Các bản phát hành chính thức'}
+				</h2>
+				<div class="release-list">
+					{RELEASES.map((rel) => (
+						<article class="release-item">
+							<div class="release-item-head">
+								<div class="release-title-group">
+									<a href={`${REPO.releasesUrl}/tag/${rel.tag}`} target="_blank" rel="noopener noreferrer" class="mono release-tag">
+										{rel.tag}
+									</a>
+									{rel.latest && <span class="badge badge-teal">Latest</span>}
+								</div>
+								<span class="mono release-meta">{rel.date} · {rel.sizeLabel}</span>
+							</div>
+							<ul class="clean-list">
+								{(isEn ? rel.highlightsEn : rel.highlightsVi).map((line) => (
+									<li>{line}</li>
+								))}
+							</ul>
+						</article>
+					))}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Upstream Open Source Credits -->
+	<section class="section">
+		<div class="container">
+			<div class="section-header">
+				<div>
+					<p class="section-kicker">{isEn ? '05 / Upstream Licensing' : '05 / Ghi nhận mã nguồn mở'}</p>
+					<h2 class="section-title">{isEn ? 'License & Upstream Components' : 'Giấy phép Apache-2.0 & Thành phần liên quan'}</h2>
+				</div>
+				<a class="btn btn-ghost btn-sm" href={`${prefix}/docs/changelog/`}>
+					{isEn ? 'Full Changelog →' : 'Chi tiết Changelog →'}
+				</a>
+			</div>
+
+			<div class="table-wrap">
+				<table class="tech-table">
+					<thead>
+						<tr>
+							<th>{isEn ? 'Component' : 'Thành phần'}</th>
+							<th>{isEn ? 'License' : 'Giấy phép'}</th>
+							<th>{isEn ? 'Official Upstream' : 'Nguồn chính thức'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{UPSTREAM_CREDITS.map((c) => (
+							<tr>
+								<td><strong>{c.component}</strong></td>
+								<td><span class="badge mono">{c.license}</span></td>
+								<td>
+									<a href={c.url} target="_blank" rel="noopener noreferrer" class="mono link-accent">
+										{c.url}
+									</a>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+</SiteLayout>
+
+<style>
+	.breadcrumb {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.82rem;
+		color: var(--mjt-text-muted);
+		margin-bottom: 1rem;
+	}
+	.breadcrumb a {
+		text-decoration: none;
+		color: var(--mjt-accent);
+	}
+	.project-hero-grid {
+		display: grid;
+		grid-template-columns: 1.2fr 0.8fr;
+		gap: 2rem;
+		align-items: start;
+	}
+	.hero-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 0.9rem;
+	}
+	.page-title {
+		margin: 0;
+		font-size: clamp(2.1rem, 4vw, 3.1rem);
+		font-weight: 800;
+		letter-spacing: -0.03em;
+	}
+	.page-lead {
+		margin: 0.9rem 0 0;
+		font-size: 1.04rem;
+		color: var(--mjt-text-secondary);
+		max-width: 56ch;
+	}
+	.hero-cta {
+		margin-top: 1.5rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+	.spec-card-title {
+		margin: 0 0 1rem;
+		font-size: 0.95rem;
+		font-weight: 700;
+	}
+	.spec-dl {
+		margin: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.85rem 1rem;
+	}
+	.spec-dl dt {
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--mjt-text-muted);
+	}
+	.spec-dl dd {
+		margin: 0.15rem 0 0;
+		font-size: 0.84rem;
+		font-weight: 600;
+	}
+	.sha-box {
+		margin-top: 1.15rem;
+		padding: 0.6rem 0.75rem;
+		border-radius: var(--mjt-radius-sm);
+		background: var(--mjt-bg-subtle);
+		border: 1px solid var(--mjt-border);
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.sha-k {
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: var(--mjt-text-muted);
+		flex-shrink: 0;
+	}
+	.sha-v {
+		font-size: 0.72rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		flex: 1;
+	}
+	.mode-heading {
+		margin: 0 0 0.75rem;
+		font-size: 1.05rem;
+	}
+	.mode-desc {
+		margin: 0 0 1rem;
+		color: var(--mjt-text-secondary);
+		font-size: 0.94rem;
+	}
+	.clean-list {
+		margin: 0;
+		padding-left: 1.2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		color: var(--mjt-text-secondary);
+		font-size: 0.92rem;
+	}
+	.mux-flow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.85rem;
+		padding-bottom: 1.15rem;
+		margin-bottom: 1.15rem;
+		border-bottom: 1px solid var(--mjt-border);
+	}
+	.mux-entry {
+		padding: 0.55rem 0.9rem;
+		border-radius: var(--mjt-radius-sm);
+		background: var(--mjt-bg-subtle);
+		border: 1px solid var(--mjt-border-strong);
+		display: flex;
+		flex-direction: column;
+		font-size: 0.82rem;
+		font-weight: 600;
+	}
+	.mux-entry small {
+		font-size: 0.72rem;
+		color: var(--mjt-accent);
+	}
+	.mux-arrow {
+		color: var(--mjt-text-muted);
+		font-weight: 700;
+	}
+	.mux-tabs {
+		margin-bottom: 0;
+	}
+	.tier-panel h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.06rem;
+	}
+	.tier-panel p {
+		margin: 0;
+		color: var(--mjt-text-secondary);
+		font-size: 0.93rem;
+		max-width: 72ch;
+	}
+	.release-list {
+		display: flex;
+		flex-direction: column;
+		gap: 1.15rem;
+		margin-top: 1rem;
+	}
+	.release-item {
+		padding-top: 1rem;
+		border-top: 1px solid var(--mjt-border);
+	}
+	.release-item:first-child {
+		padding-top: 0;
+		border-top: 0;
+	}
+	.release-item-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+	}
+	.release-title-group {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.release-tag {
+		font-weight: 700;
+		font-size: 0.98rem;
+		color: var(--mjt-accent);
+		text-decoration: none;
+	}
+	.release-meta {
+		font-size: 0.78rem;
+		color: var(--mjt-text-muted);
+	}
+	.link-accent {
+		color: var(--mjt-accent);
+		text-decoration: none;
+		word-break: break-all;
+	}
+	.link-accent:hover {
+		text-decoration: underline;
+	}
+	@media (max-width: 960px) {
+		.project-hero-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 520px) {
+		.spec-dl {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

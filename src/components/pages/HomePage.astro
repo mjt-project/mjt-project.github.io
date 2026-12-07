@@ -1,0 +1,554 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { type Locale } from '../../data/i18n';
+import { CONFIG_SNIPPETS, DISTROS, ORG, RELEASES, REPO, SHADED_LIBRARIES } from '../../data/mjtBox';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const latest = RELEASES[0];
+const currentPath = isEn ? '/en/' : '/';
+const prefix = isEn ? '/en' : '';
+
+const quickCmd = `# Build shaded JAR from source (JDK 11+, Maven 3.8+)
+mvn clean test package
+
+# Run Standalone on Linux / Termux / macOS (auto-installs JRE 21 if missing)
+chmod +x start.sh && ./start.sh nogui
+
+# Or run directly on any JVM 11+ (17+ recommended)
+java -jar target/mjt-box_0.2.0.jar`;
+---
+
+<SiteLayout
+	title={isEn ? 'MJT Project — Independent Open-Source Java Infrastructure' : 'MJT Project — Hạ tầng Java mã nguồn mở độc lập'}
+	description={isEn
+		? 'MJT Project is an independent open-source engineering initiative by Phuong Nguyen. Explore MJT Box — rootless PRoot Linux sandbox, built-in SSH/SFTP/FTP, and multi-protocol TCP/UDP multiplexer in a single Java JAR.'
+		: 'MJT Project là dự án mã nguồn mở độc lập do Phương Nguyễn phát triển. Khám phá MJT Box — sandbox PRoot Linux không cần root, máy chủ SSH/SFTP/FTP tích hợp và bộ dồn kênh TCP/UDP trong một tệp Java JAR.'}
+	locale={locale}
+	currentPath={currentPath}
+>
+	<!-- Hero -->
+	<section class="hero-surface">
+		<div class="container hero-inner hero-grid">
+			<div class="hero-copy">
+				<div class="hero-badges">
+					<span class="badge badge-teal">
+						<span class="pulse-dot" aria-hidden="true"></span>
+						{isEn ? 'Sole Public Project: mjt-box' : 'Dự án Public duy nhất: mjt-box'}
+					</span>
+					<span class="badge mono">{REPO.latestTag} · {ORG.license}</span>
+				</div>
+
+				<h1 class="hero-title">
+					{isEn
+						? 'Rootless PRoot Linux & Multi-Protocol Tunnel in one Java JAR.'
+						: 'PRoot Linux không cần root & Multi-Protocol Tunnel trong một tệp JAR.'}
+				</h1>
+
+				<p class="hero-desc">
+					{isEn
+						? 'MJT Project is currently a solo open-source engineering initiative by Phuong Nguyen (@simonphuongnguyen). Our sole public repository today is MJT Box — a dual-mode Java orchestrator combining a PRoot Linux sandbox, embedded SSH/SFTP/FTP server, and Smart Multiplexer v4 for single-port hosts.'
+						: 'MJT Project hiện là sáng kiến mã nguồn mở độc lập do một mình Phương Nguyễn (@simonphuongnguyen) phát triển. Hiện tại, kho lưu trữ public duy nhất là MJT Box — bộ điều phối Java hai chế độ kết hợp sandbox PRoot Linux, máy chủ SSH/SFTP/FTP nhúng sẵn và Smart Multiplexer v4 cho máy chủ chỉ mở 1 cổng.'}
+				</p>
+
+				<div class="hero-cta">
+					<a class="btn btn-primary" href={`${prefix}/mjt-box/`}>
+						{isEn ? 'Explore MJT Box' : 'Khám phá MJT Box'}
+					</a>
+					<a class="btn btn-secondary" href={`${prefix}/docs/`}>
+						{isEn ? 'Read Documentation' : 'Đọc tài liệu kỹ thuật'}
+					</a>
+					<a class="btn btn-ghost mono" href={latest.jarUrl} target="_blank" rel="noopener noreferrer">
+						↓ {latest.jarName} ({latest.sizeLabel})
+					</a>
+				</div>
+
+				<dl class="hero-specs">
+					<div>
+						<dt>{isEn ? 'Runtime' : 'Môi trường Java'}</dt>
+						<dd class="mono">{REPO.javaRecommended} (Min 11)</dd>
+					</div>
+					<div>
+						<dt>{isEn ? 'Execution Mode' : 'Chế độ chạy'}</dt>
+						<dd>Standalone + PaperMC</dd>
+					</div>
+					<div>
+						<dt>{isEn ? 'Public Projects' : 'Dự án công khai'}</dt>
+						<dd>1 (mjt-project/mjt-box)</dd>
+					</div>
+					<div>
+						<dt>{isEn ? 'Maintainer' : 'Tác giả duy nhất'}</dt>
+						<dd>@simonphuongnguyen</dd>
+					</div>
+				</dl>
+			</div>
+
+			<div class="hero-console">
+				<div class="terminal-frame">
+					<div class="terminal-bar">
+						<div class="terminal-dots" aria-hidden="true">
+							<span></span><span></span><span></span>
+						</div>
+						<span>quickstart.sh — mjt-box {REPO.latestTag}</span>
+						<button type="button" class="copy-btn" data-copy-text={quickCmd}>
+							<span data-copy-label>{isEn ? 'Copy' : 'Sao chép'}</span>
+						</button>
+					</div>
+					<pre class="terminal-body"><code>{quickCmd}</code></pre>
+				</div>
+
+				<div class="card release-strip">
+					<div class="release-strip-head">
+						<span class="badge badge-accent mono">{latest.tag}</span>
+						<span class="release-date mono">{latest.date}</span>
+					</div>
+					<p class="release-strip-text">
+						{isEn
+							? 'Includes embedded Apache MINA SSHD 2.14.0 & FtpServer 1.2.1, unified config/service.conf, and .mjt-box/ runtime layout.'
+							: 'Tích hợp sẵn Apache MINA SSHD 2.14.0 & FtpServer 1.2.1, cấu hình thống nhất config/service.conf và thư mục runtime .mjt-box/.'}
+					</p>
+					<div class="sha-row">
+						<span class="sha-label mono">SHA-256</span>
+						<code class="sha-value mono">{latest.sha256.slice(0, 24)}…</code>
+						<button type="button" class="copy-btn" data-copy-text={latest.sha256}>
+							<span data-copy-label>{isEn ? 'Copy Hash' : 'Chép Hash'}</span>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Flagship Public Repository -->
+	<section class="section">
+		<div class="container">
+			<div class="section-header">
+				<div>
+					<p class="section-kicker">{isEn ? '01 / Public Showcase' : '01 / Dự án công khai'}</p>
+					<h2 class="section-title">
+						{isEn ? 'MJT Box — The Flagship Public Repository' : 'MJT Box — Dự án Public duy nhất hiện tại'}
+					</h2>
+					<p class="section-subtitle">
+						{isEn
+							? 'Instead of placeholder cards or unbuilt promises, MJT Project focuses entirely on what is shipped and open-source today: mjt-project/mjt-box.'
+							: 'Không bày thêm các thẻ dự án ảo hay "Coming Soon", trang web tập trung vào đúng sản phẩm mã nguồn mở đang được công khai và vận hành thực tế: mjt-project/mjt-box.'}
+					</p>
+				</div>
+				<a class="btn btn-secondary btn-sm" href={REPO.url} target="_blank" rel="noopener noreferrer">
+					{isEn ? 'View on GitHub →' : 'Xem mã nguồn GitHub →'}
+				</a>
+			</div>
+
+			<div class="grid-2">
+				<article class="card card-interactive pillar-card">
+					<div class="pillar-head">
+						<span class="pillar-index mono">01</span>
+						<span class="badge badge-teal">PRoot Sandbox</span>
+					</div>
+					<h3>{isEn ? 'Rootless Linux Orchestrator' : 'Điều phối PRoot Linux không cần root'}</h3>
+					<p>
+						{isEn
+							? 'Automatically provisions static PRoot binaries and rootfs images for Ubuntu 22.04, Alpine 3.24, and Debian Bullseye across x86_64, aarch64, armv7, armhf, and x86 hosts — including Termux, Docker panels, and WSL.'
+							: 'Tự động tải PRoot tĩnh và giải nén nguyên tử rootfs Ubuntu 22.04, Alpine 3.24, Debian Bullseye theo kiến trúc CPU (x86_64, aarch64, armv7, armhf, x86) trên Linux, Docker/Panel, Termux và WSL.'}
+					</p>
+					<div class="tag-row">
+						{DISTROS.map((d) => <span class="inline-code">{d.id}</span>)}
+					</div>
+				</article>
+
+				<article class="card card-interactive pillar-card">
+					<div class="pillar-head">
+						<span class="pillar-index mono">02</span>
+						<span class="badge badge-accent">SSH · SFTP · FTP</span>
+					</div>
+					<h3>{isEn ? 'Embedded Remote Access Services' : 'Máy chủ SSH / SFTP / FTP tích hợp'}</h3>
+					<p>
+						{isEn
+							? 'Shaded Apache MINA SSHD 2.14.0 & Apache FtpServer 1.2.1 run inside the same JVM with a unified username/password in config/service.conf and multi-tier PTY (guest-python3 → host-python3 → script → pipe).'
+							: 'Nhúng sẵn Apache MINA SSHD 2.14.0 & Apache FtpServer 1.2.1 dùng chung 1 tài khoản trong config/service.conf, hỗ trợ PTY đa tầng (guest-python3 → host-python3 → script → pipe), Ctrl+C và lịch sử lệnh.'}
+					</p>
+					<div class="tag-row">
+						<span class="inline-code">config/service.conf</span>
+						<span class="inline-code">sftp://</span>
+						<span class="inline-code">Ctrl+C / Ctrl+L</span>
+					</div>
+				</article>
+
+				<article class="card card-interactive pillar-card">
+					<div class="pillar-head">
+						<span class="pillar-index mono">03</span>
+						<span class="badge badge-amber">SmartPlex v4</span>
+					</div>
+					<h3>{isEn ? 'Single-Port TCP & UDP Multiplexer' : 'Dồn kênh TCP + UDP trên 1 cổng duy nhất'}</h3>
+					<p>
+						{isEn
+							? 'Sniffs incoming traffic in 3 tiers on one shared port: Tier 1 routes SSH/SFTP/FTP, Tier 2 routes HTTP/TLS web services, and Tier 3 balances Minecraft Java & Bedrock UDP (RakNet / NetherNet ICE).'
+							: 'Nhận diện lưu lượng 3 tầng trên cùng 1 cổng công khai: Tầng 1 tách riêng SSH/SFTP/FTP, Tầng 2 định tuyến Web HTTP/TLS, Tầng 3 điều phối Minecraft PC/PE với Mini AI Q-Score & NetherNetHelper.'}
+					</p>
+					<div class="tag-row">
+						<span class="inline-code">ProtocolSniffer</span>
+						<span class="inline-code">MiniAiEngine</span>
+						<span class="inline-code">NetherNetHelper</span>
+					</div>
+				</article>
+
+				<article class="card card-interactive pillar-card">
+					<div class="pillar-head">
+						<span class="pillar-index mono">04</span>
+						<span class="badge">Dual-Mode JAR</span>
+					</div>
+					<h3>{isEn ? 'Standalone CLI + Minecraft Plugin' : 'Chạy Độc lập hoặc Plugin PaperMC'}</h3>
+					<p>
+						{isEn
+							? 'One shaded artifact (mjt-box_0.2.0.jar) boots directly via ./start.sh nogui (auto-bootstrapping Temurin JRE 21) or loads inside Bukkit, Spigot, Paper, Purpur, or Folia with /mjt commands and automatic port collision avoidance.'
+							: 'Cùng một tệp mjt-box_0.2.0.jar vừa chạy Standalone qua ./start.sh nogui (tự tải Temurin JRE 21 nếu thiếu), vừa chạy như Plugin trên Bukkit/Spigot/Paper/Purpur/Folia với nhóm lệnh /mjt và tự né trùng server-port.'}
+					</p>
+					<div class="tag-row">
+						<span class="inline-code">ServerMain</span>
+						<span class="inline-code">MjtPaperPlugin</span>
+						<span class="inline-code">/mjt status</span>
+					</div>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<!-- Interactive Config & Layout Preview -->
+	<section class="section">
+		<div class="container">
+			<div class="section-header">
+				<div>
+					<p class="section-kicker">{isEn ? '02 / Configuration & Layout' : '02 / Cấu hình & Thư mục'}</p>
+					<h2 class="section-title">
+						{isEn ? 'Self-Contained Workspace & Hot-Reload Config' : 'Cấu trúc thư mục gọn gàng & Hot-Reload'}
+					</h2>
+					<p class="section-subtitle">
+						{isEn
+							? 'All runtime state lives cleanly under .mjt-box/, while service.conf, mjt.conf, and network.json support automatic legacy migration and hot reload.'
+							: 'Toàn bộ tệp runtime được gom về .mjt-box/, còn cấu hình trong config/service.conf, mjt.conf và config/network.json tự sinh khi khởi chạy và hỗ trợ nạp lại nóng.'}
+					</p>
+				</div>
+				<a class="btn btn-ghost btn-sm" href={`${prefix}/docs/configuration/`}>
+					{isEn ? 'Full Config Reference →' : 'Xem tài liệu cấu hình →'}
+				</a>
+			</div>
+
+			<div class="card" data-tab-group>
+				<div class="tab-list" role="tablist" aria-label={isEn ? 'Configuration files' : 'Tệp cấu hình'}>
+					<button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="service">
+						config/service.conf
+					</button>
+					<button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="mjt">
+						mjt.conf
+					</button>
+					<button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="network">
+						config/network.json
+					</button>
+					<button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="layout">
+						.mjt-box/ layout
+					</button>
+				</div>
+
+				<div data-tab-panel="service">
+					<div class="terminal-frame">
+						<div class="terminal-bar">
+							<span>config/service.conf — {isEn ? 'Unified SSH / SFTP / FTP' : 'Dịch vụ SSH / SFTP / FTP thống nhất'}</span>
+							<button type="button" class="copy-btn" data-copy-text={CONFIG_SNIPPETS.serviceConf}>
+								<span data-copy-label>{isEn ? 'Copy' : 'Sao chép'}</span>
+							</button>
+						</div>
+						<pre class="terminal-body"><code>{CONFIG_SNIPPETS.serviceConf}</code></pre>
+					</div>
+				</div>
+
+				<div data-tab-panel="mjt" hidden>
+					<div class="terminal-frame">
+						<div class="terminal-bar">
+							<span>mjt.conf — {isEn ? 'System & PRoot Options' : 'Cấu hình Hệ thống & PRoot'}</span>
+							<button type="button" class="copy-btn" data-copy-text={CONFIG_SNIPPETS.mjtConf}>
+								<span data-copy-label>{isEn ? 'Copy' : 'Sao chép'}</span>
+							</button>
+						</div>
+						<pre class="terminal-body"><code>{CONFIG_SNIPPETS.mjtConf}</code></pre>
+					</div>
+				</div>
+
+				<div data-tab-panel="network" hidden>
+					<div class="terminal-frame">
+						<div class="terminal-bar">
+							<span>config/network.json — {isEn ? 'Smart Multiplexer & Port Mappings' : 'Mạng ảo & Smart Multiplexer'}</span>
+							<button type="button" class="copy-btn" data-copy-text={CONFIG_SNIPPETS.networkJson}>
+								<span data-copy-label>{isEn ? 'Copy' : 'Sao chép'}</span>
+							</button>
+						</div>
+						<pre class="terminal-body"><code>{CONFIG_SNIPPETS.networkJson}</code></pre>
+					</div>
+				</div>
+
+				<div data-tab-panel="layout" hidden>
+					<div class="terminal-frame">
+						<div class="terminal-bar">
+							<span>{isEn ? 'Runtime Workspace Directory Structure' : 'Cấu trúc thư mục vận hành'}</span>
+							<button type="button" class="copy-btn" data-copy-text={CONFIG_SNIPPETS.layoutTree}>
+								<span data-copy-label>{isEn ? 'Copy' : 'Sao chép'}</span>
+							</button>
+						</div>
+						<pre class="terminal-body"><code>{CONFIG_SNIPPETS.layoutTree}</code></pre>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Shaded Dependencies & Solo Organization Context -->
+	<section class="section">
+		<div class="container grid-2 solo-split">
+			<div class="card">
+				<p class="section-kicker">{isEn ? '03 / Shaded Architecture' : '03 / Kiến trúc đóng gói'}</p>
+				<h2 class="section-title" style="font-size:1.35rem">
+					{isEn ? 'Single JAR, Relocated Dependencies' : 'Đóng gói Shaded JAR không xung đột'}
+				</h2>
+				<p class="section-subtitle" style="margin-bottom:1.25rem">
+					{isEn
+						? 'Maven Shade relocates embedded Apache & SLF4J packages under com.mjt.box.libs.* and strips compile-only Bukkit stubs so MJT Box never collides with PaperMC or Spigot plugins.'
+						: 'Maven Shade đổi namespace toàn bộ thư viện nhúng sang com.mjt.box.libs.* và loại bỏ stub Bukkit compile-only, đảm bảo không xung đột với môi trường PaperMC/Spigot.'}
+				</p>
+
+				<div class="table-wrap">
+					<table class="tech-table">
+						<thead>
+							<tr>
+								<th>{isEn ? 'Library' : 'Thư viện'}</th>
+								<th>{isEn ? 'Version' : 'Phiên bản'}</th>
+								<th>{isEn ? 'Package' : 'Namespace'}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{SHADED_LIBRARIES.map((lib) => (
+								<tr>
+									<td><strong>{lib.name}</strong></td>
+									<td class="mono">{lib.version}</td>
+									<td><span class="inline-code">{lib.packagePath}</span></td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="card solo-card">
+				<p class="section-kicker">{isEn ? '04 / About MJT Project' : '04 / Về MJT Project'}</p>
+				<h2 class="section-title" style="font-size:1.35rem">
+					{isEn ? 'Built Independently by One Developer' : 'Phát triển độc lập bởi 1 thành viên'}
+				</h2>
+				<p class="solo-text">
+					{isEn
+						? 'MJT Project is currently developed and maintained solo by Phuong Nguyen (@simonphuongnguyen) in Vietnam. Right now, mjt-box is the only public repository ready to showcase — focused on reliable Java orchestration for restricted hosts and single-port container panels.'
+						: 'Nhóm MJT Project hiện chỉ có một thành viên duy nhất là Phương Nguyễn (@simonphuongnguyen) trực tiếp thiết kế và duy trì mã nguồn tại Việt Nam. Hiện nay mjt-box là dự án public duy nhất được công khai chính thức.'}
+				</p>
+				<ul class="solo-list">
+					<li>
+						<strong>{isEn ? 'License' : 'Giấy phép'}:</strong> Apache License 2.0
+					</li>
+					<li>
+						<strong>{isEn ? 'Public Repository' : 'Kho công khai'}:</strong>{' '}
+						<a href={REPO.url} target="_blank" rel="noopener noreferrer" class="mono link-accent">
+							mjt-project/mjt-box
+						</a>
+					</li>
+					<li>
+						<strong>{isEn ? 'Author' : 'Tác giả'}:</strong>{' '}
+						<a href={ORG.maintainer.url} target="_blank" rel="noopener noreferrer" class="mono link-accent">
+							@{ORG.maintainer.handle}
+						</a>
+					</li>
+				</ul>
+				<div class="solo-actions">
+					<a class="btn btn-primary btn-sm" href={`${prefix}/about/`}>
+						{isEn ? 'Read Project Story' : 'Tìm hiểu thêm về tổ chức'}
+					</a>
+					<a class="btn btn-secondary btn-sm" href={`${prefix}/docs/changelog/`}>
+						{isEn ? 'Release Changelog' : 'Xem Changelog v0.2.0'}
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</SiteLayout>
+
+<style>
+	.hero-grid {
+		display: grid;
+		grid-template-columns: 1.15fr 0.95fr;
+		gap: 2.5rem;
+		align-items: start;
+	}
+	.hero-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 1.1rem;
+	}
+	.hero-title {
+		margin: 0;
+		font-size: clamp(2rem, 3.8vw, 3rem);
+		font-weight: 800;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+	}
+	.hero-desc {
+		margin: 1.15rem 0 0;
+		color: var(--mjt-text-secondary);
+		font-size: 1.03rem;
+		max-width: 58ch;
+	}
+	.hero-cta {
+		margin-top: 1.6rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+	.hero-specs {
+		margin: 2rem 0 0;
+		padding-top: 1.4rem;
+		border-top: 1px solid var(--mjt-border);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.9rem 1.5rem;
+	}
+	.hero-specs dt {
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--mjt-text-muted);
+	}
+	.hero-specs dd {
+		margin: 0.15rem 0 0;
+		font-size: 0.92rem;
+		font-weight: 600;
+		color: var(--mjt-text);
+	}
+	.hero-console {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.release-strip {
+		padding: 1.1rem 1.25rem;
+	}
+	.release-strip-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 0.5rem;
+	}
+	.release-date {
+		font-size: 0.78rem;
+		color: var(--mjt-text-muted);
+	}
+	.release-strip-text {
+		margin: 0 0 0.85rem;
+		font-size: 0.88rem;
+		color: var(--mjt-text-secondary);
+	}
+	.sha-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		padding: 0.5rem 0.7rem;
+		border-radius: var(--mjt-radius-sm);
+		background: var(--mjt-bg-subtle);
+		border: 1px solid var(--mjt-border);
+	}
+	.sha-label {
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--mjt-text-muted);
+	}
+	.sha-value {
+		font-size: 0.78rem;
+		color: var(--mjt-text);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.pillar-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
+	}
+	.pillar-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.pillar-index {
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--mjt-text-muted);
+	}
+	.pillar-card h3 {
+		margin: 0;
+		font-size: 1.12rem;
+		letter-spacing: -0.015em;
+	}
+	.pillar-card p {
+		margin: 0;
+		color: var(--mjt-text-secondary);
+		font-size: 0.92rem;
+		flex: 1;
+	}
+	.tag-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		padding-top: 0.4rem;
+	}
+	.solo-card {
+		display: flex;
+		flex-direction: column;
+	}
+	.solo-text {
+		margin: 0.5rem 0 1.25rem;
+		color: var(--mjt-text-secondary);
+		font-size: 0.95rem;
+	}
+	.solo-list {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		font-size: 0.92rem;
+		color: var(--mjt-text-secondary);
+	}
+	.link-accent {
+		color: var(--mjt-accent);
+		text-decoration: none;
+	}
+	.link-accent:hover {
+		text-decoration: underline;
+	}
+	.solo-actions {
+		margin-top: auto;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	@media (max-width: 960px) {
+		.hero-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 520px) {
+		.hero-specs {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

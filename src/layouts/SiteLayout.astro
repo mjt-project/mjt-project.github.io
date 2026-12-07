@@ -1,0 +1,121 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { getAlternateLocaleUrl, type Locale } from '../data/i18n';
+import { ORG } from '../data/mjtBox';
+
+interface Props {
+	title: string;
+	description: string;
+	locale: Locale;
+	currentPath: string;
+}
+
+const { title, description, locale, currentPath } = Astro.props;
+const canonicalUrl = new URL(currentPath, ORG.website).toString();
+const viUrl = new URL(getAlternateLocaleUrl(currentPath, 'vi'), ORG.website).toString();
+const enUrl = new URL(getAlternateLocaleUrl(currentPath, 'en'), ORG.website).toString();
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#2563EB" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="canonical" href={canonicalUrl} />
+		<link rel="alternate" hreflang="vi" href={viUrl} />
+		<link rel="alternate" hreflang="en" href={enUrl} />
+		<link rel="alternate" hreflang="x-default" href={viUrl} />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:site_name" content={ORG.name} />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+		/>
+
+		<script is:inline>
+			(() => {
+				let stored = null;
+				try {
+					stored = localStorage.getItem('starlight-theme');
+				} catch {}
+				const theme =
+					stored === 'light' || stored === 'dark'
+						? stored
+						: window.matchMedia('(prefers-color-scheme: light)').matches
+							? 'light'
+							: 'dark';
+				document.documentElement.dataset.theme = theme;
+			})();
+		</script>
+	</head>
+	<body>
+		<a class="skip-link" href="#main-content">
+			{locale === 'en' ? 'Skip to content' : 'Chuyển tới nội dung'}
+		</a>
+
+		<SiteHeader locale={locale} currentPath={currentPath} />
+
+		<main id="main-content">
+			<slot />
+		</main>
+
+		<SiteFooter locale={locale} />
+
+		<script is:inline>
+			// Shared Copy Button & Interactive Tab Panel Controller
+			document.addEventListener('click', async (event) => {
+				const el = event.target;
+				if (!(el instanceof Element)) return;
+
+				const copyBtn = el.closest('[data-copy-text]');
+				if (copyBtn instanceof HTMLElement) {
+					const text = copyBtn.getAttribute('data-copy-text') || '';
+					const labelSpan = copyBtn.querySelector('[data-copy-label]');
+					const original = labelSpan ? labelSpan.textContent : copyBtn.textContent;
+					try {
+						await navigator.clipboard.writeText(text);
+						copyBtn.setAttribute('data-copied', 'true');
+						if (labelSpan) labelSpan.textContent = 'Copied';
+						setTimeout(() => {
+							copyBtn.removeAttribute('data-copied');
+							if (labelSpan && original) labelSpan.textContent = original;
+						}, 1800);
+					} catch {}
+					return;
+				}
+
+				const tabBtn = el.closest('[data-tab-target]');
+				if (tabBtn instanceof HTMLElement) {
+					const group = tabBtn.closest('[data-tab-group]');
+					const targetId = tabBtn.getAttribute('data-tab-target');
+					if (!group || !targetId) return;
+					group.querySelectorAll('[data-tab-target]').forEach((btn) => {
+						btn.setAttribute('aria-selected', btn === tabBtn ? 'true' : 'false');
+					});
+					group.querySelectorAll('[data-tab-panel]').forEach((panel) => {
+						if (panel.getAttribute('data-tab-panel') === targetId) {
+							panel.removeAttribute('hidden');
+						} else {
+							panel.setAttribute('hidden', '');
+						}
+					});
+				}
+			});
+		</script>
+	</body>
+</html>

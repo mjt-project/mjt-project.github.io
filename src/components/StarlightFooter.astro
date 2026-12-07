@@ -1,0 +1,43 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { detectLocaleFromPath } from '../data/i18n';
+import { ORG, REPO } from '../data/mjtBox';
+
+const locale = detectLocaleFromPath(Astro.url.pathname);
+const isEn = locale === 'en';
+---
+
+<Default />
+
+<div class="sl-mjt-subfooter">
+	<span>
+		{isEn
+			? `MJT Project · Sole public repository: ${REPO.fullName} (${REPO.latestTag}, ${ORG.license})`
+			: `MJT Project · Kho mã nguồn mở công khai duy nhất: ${REPO.fullName} (${REPO.latestTag}, ${ORG.license})`}
+	</span>
+	<a href={ORG.maintainer.url} target="_blank" rel="noopener noreferrer">
+		@{ORG.maintainer.handle}
+	</a>
+</div>
+
+<style>
+	.sl-mjt-subfooter {
+		margin-top: 2.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--mjt-border);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.8rem;
+		color: var(--mjt-text-muted);
+	}
+	.sl-mjt-subfooter a {
+		color: var(--mjt-accent);
+		text-decoration: none;
+		font-family: var(--mjt-font-mono);
+	}
+	.sl-mjt-subfooter a:hover {
+		text-decoration: underline;
+	}
+</style>

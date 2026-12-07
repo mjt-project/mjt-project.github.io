@@ -1,0 +1,46 @@
+---
+interface Props {
+	size?: number;
+}
+const { size = 28 } = Astro.props;
+---
+
+<svg
+	width={size}
+	height={size}
+	viewBox="0 0 128 128"
+	fill="none"
+	xmlns="http://www.w3.org/2000/svg"
+	aria-hidden="true"
+	class="mjt-brand-mark"
+>
+	<rect x="8" y="8" width="112" height="112" rx="24" class="mark-bg" />
+	<rect x="8" y="8" width="112" height="112" rx="24" stroke="url(#mjt-grad)" stroke-width="7" />
+	<path d="M36 46L58 64L36 82" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+	<path d="M64 82H92" class="mark-cursor" stroke-width="10" stroke-linecap="round" />
+	<defs>
+		<linearGradient id="mjt-grad" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#2563EB" />
+			<stop offset="1" stop-color="#0D9488" />
+		</linearGradient>
+	</defs>
+</svg>
+
+<style>
+	.mjt-brand-mark {
+		display: block;
+		flex-shrink: 0;
+	}
+	.mark-bg {
+		fill: #0b1120;
+	}
+	.mark-cursor {
+		stroke: #f8fafc;
+	}
+	:global(:root[data-theme='light']) .mark-bg {
+		fill: #ffffff;
+	}
+	:global(:root[data-theme='light']) .mark-cursor {
+		stroke: #0f172a;
+	}
+</style>

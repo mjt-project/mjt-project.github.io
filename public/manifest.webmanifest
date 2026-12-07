@@ -1,0 +1,20 @@
+{
+  "name": "MJT Project",
+  "short_name": "MJT",
+  "description": "MJT Project — Tổ chức mã nguồn mở độc lập phát triển MJT Box (Rootless PRoot Linux sandbox, SSH/SFTP/FTP & Smart Multiplexer bằng Java).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090C10",
+  "theme_color": "#2563EB",
+  "lang": "vi",
+  "categories": ["developer", "utilities", "opensource"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

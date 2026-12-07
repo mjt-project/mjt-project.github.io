@@ -1,0 +1,144 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { type Locale } from '../data/i18n';
+import { ORG, REPO } from '../data/mjtBox';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+---
+
+<footer class="site-footer">
+	<div class="container footer-grid">
+		<div class="footer-brand">
+			<div class="footer-brand-head">
+				<BrandLogo size={24} />
+				<strong>{ORG.name}</strong>
+			</div>
+			<p class="footer-note">
+				{isEn
+					? 'Independent open-source software organization maintained solo by Phuong Nguyen (@simonphuongnguyen) in Vietnam. Currently showcasing MJT Box as the sole public repository.'
+					: 'Tổ chức mã nguồn mở độc lập tại Việt Nam, hiện được duy trì trực tiếp bởi Phương Nguyễn (@simonphuongnguyen). MJT Box là dự án public duy nhất đang được giới thiệu.'}
+			</p>
+			<div class="footer-badges">
+				<span class="badge badge-teal">{ORG.license}</span>
+				<span class="badge mono">{REPO.latestTag}</span>
+			</div>
+		</div>
+
+		<div class="footer-col">
+			<h3>{isEn ? 'Public Project' : 'Dự án Public'}</h3>
+			<ul>
+				<li><a href={isEn ? '/en/mjt-box/' : '/mjt-box/'}>MJT Box ({REPO.latestTag})</a></li>
+				<li><a href={REPO.url} target="_blank" rel="noopener noreferrer">GitHub: {REPO.fullName}</a></li>
+				<li><a href={REPO.releasesUrl} target="_blank" rel="noopener noreferrer">{isEn ? 'Releases & JAR Downloads' : 'Phát hành & Tải JAR'}</a></li>
+				<li><a href={REPO.issuesUrl} target="_blank" rel="noopener noreferrer">Issues & Bug Reports</a></li>
+			</ul>
+		</div>
+
+		<div class="footer-col">
+			<h3>{isEn ? 'Documentation' : 'Tài liệu kỹ thuật'}</h3>
+			<ul>
+				<li><a href={isEn ? '/en/docs/' : '/docs/'}>{isEn ? 'Overview' : 'Tổng quan'}</a></li>
+				<li><a href={isEn ? '/en/docs/quickstart/' : '/docs/quickstart/'}>{isEn ? 'Quickstart' : 'Cài đặt & Khởi chạy'}</a></li>
+				<li><a href={isEn ? '/en/docs/configuration/' : '/docs/configuration/'}>{isEn ? 'Configuration' : 'Cấu hình hệ thống'}</a></li>
+				<li><a href={isEn ? '/en/docs/architecture/' : '/docs/architecture/'}>{isEn ? 'Architecture' : 'Kiến trúc mã nguồn'}</a></li>
+			</ul>
+		</div>
+
+		<div class="footer-col">
+			<h3>{isEn ? 'Organization' : 'Tổ chức'}</h3>
+			<ul>
+				<li><a href={isEn ? '/en/about/' : '/about/'}>{isEn ? 'About MJT Project' : 'Về MJT Project'}</a></li>
+				<li><a href={ORG.url} target="_blank" rel="noopener noreferrer">GitHub: @{ORG.handle}</a></li>
+				<li><a href={ORG.maintainer.url} target="_blank" rel="noopener noreferrer">@{ORG.maintainer.handle}</a></li>
+				<li><a href={REPO.licenseUrl} target="_blank" rel="noopener noreferrer">Apache License 2.0</a></li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="container footer-bottom">
+		<span>© 2026 {ORG.name} · {ORG.maintainer.name} (@{ORG.maintainer.handle})</span>
+		<span class="mono">{REPO.fullName} · {REPO.latestTag}</span>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--mjt-border);
+		background: var(--mjt-bg-elevated);
+		padding-block: 3rem 2rem;
+		font-size: 0.875rem;
+		color: var(--mjt-text-muted);
+	}
+	.footer-grid {
+		display: grid;
+		grid-template-columns: 1.6fr 1fr 1fr 1fr;
+		gap: 2rem;
+	}
+	.footer-brand-head {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		color: var(--mjt-text);
+		font-size: 1rem;
+		margin-bottom: 0.65rem;
+	}
+	.footer-note {
+		margin: 0 0 1rem;
+		max-width: 40ch;
+		line-height: 1.6;
+	}
+	.footer-badges {
+		display: flex;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+	.footer-col h3 {
+		margin: 0 0 0.75rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--mjt-text);
+	}
+	.footer-col ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+	.footer-col a {
+		text-decoration: none;
+		color: var(--mjt-text-muted);
+		transition: color 0.15s ease;
+	}
+	.footer-col a:hover {
+		color: var(--mjt-accent);
+	}
+	.footer-bottom {
+		margin-top: 2.25rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--mjt-border);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.8rem;
+	}
+	@media (max-width: 900px) {
+		.footer-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 560px) {
+		.footer-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,42 @@
+---
+title: Tổng quan MJT Box
+description: Tài liệu kỹ thuật chính thức của MJT Box — Rootless PRoot Linux sandbox, SSH/SFTP/FTP nhúng sẵn & Smart Multiplexer v4.
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+**MJT Box** (`mjt-project/mjt-box`) là nền tảng điều phối (Orchestrator) viết bằng **Java** (compile target Java 11+, khuyên dùng **Java 17 trở lên**), cho phép chạy đồng thời ở hai chế độ từ **một tệp shaded JAR duy nhất** (`mjt-box_0.2.0.jar`):
+
+- **Chế độ Độc lập (Standalone CLI)**: khởi chạy trực tiếp trên Linux, Termux, WSL, Docker/Panel, Windows hoặc macOS.
+- **Chế độ Minecraft Server Plugin**: nhúng trực tiếp vào **Bukkit / CraftBukkit / Spigot / Paper / Purpur / Folia** mà không xung đột thư viện hay `server-port`.
+
+> Hiện tại `mjt-box` là dự án mã nguồn mở public duy nhất thuộc tổ chức **MJT Project** (`@simonphuongnguyen`).
+
+## Yêu cầu hệ thống
+
+| Thành phần | Yêu cầu | Ghi chú |
+|---|---|---|
+| **Java Runtime** | **Java 17+** (tối thiểu Java 11) | Trên Linux/Termux/Alpine có thể chạy `./start.sh` để tự cài/tải JRE 21 vào `.mjt-box/jre/` |
+| **Build từ mã nguồn** | **Maven 3.8+** & JDK 11+ | Dùng `mvn clean test package` để biên dịch và chạy kiểm thử tích hợp |
+| **Môi trường PRoot Linux** | Linux (Native, Docker/Panel, Termux, WSL) | Trên Windows/macOS, hệ thống chạy Mạng ảo + SSH/SFTP/FTP qua shell máy chủ (`host`) |
+
+## Các nhóm tài liệu
+
+<CardGrid>
+	<Card title="Cài đặt & Khởi chạy" icon="rocket">
+		Hướng dẫn build từ mã nguồn, chạy Standalone với `start.sh` và cài đặt làm plugin PaperMC.
+		[Xem hướng dẫn](/docs/quickstart/)
+	</Card>
+	<Card title="Kết nối SSH, SFTP & FTP" icon="laptop">
+		Kết nối terminal qua PTY đa tầng và cấu hình FileZilla SFTP cho máy chủ chỉ mở 1 cổng.
+		[Xem chi tiết](/docs/ssh-sftp-ftp/)
+	</Card>
+	<Card title="Cấu hình & Thư mục" icon="setting">
+		Tham chiếu đầy đủ `config/service.conf`, `mjt.conf`, `config/network.json` và bố cục `.mjt-box/`.
+		[Xem tham chiếu](/docs/configuration/)
+	</Card>
+	<Card title="Kiến trúc & SmartPlex v4" icon="puzzle">
+		Sơ đồ package `com.mjt.box.*`, Smart Multiplexer 3 tầng, Mini AI Q-Score và NetherNetHelper.
+		[Xem kiến trúc](/docs/architecture/)
+	</Card>
+</CardGrid>
